@@ -1,0 +1,25 @@
+name: Build BudgieGTA for Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  export-windows:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.4.1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Import project assets
+        run: godot --headless --editor --path . --quit
+      - name: Export Windows executable
+        run: mkdir -p build && godot --headless --path . --export-release "Windows Desktop" build/BudgieGTA.exe
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: BudgieGTA-Windows
+          path: build/
+          if-no-files-found: error
